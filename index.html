@@ -29,8 +29,8 @@
             <div id="local-players-setup" class="setup-grid"></div>
         </div>
 
-        <div class="card">
-            <h2>2. Multiplayer Online (P2P senza Server)</h2>
+       <div class="card">
+            <h2>2. Multiplayer Online (Parola d'Ordine tra Amici)</h2>
             <div class="online-profile">
                 <input type="text" id="online-name" placeholder="Il tuo nome (es. Marco)" maxlength="16">
                 <select id="online-ninja">
@@ -45,21 +45,25 @@
 
             <div class="online-grid">
                 <div>
-                    <h3>Crea Stanza (Host)</h3>
-                    <button id="btn-host" onclick="hostOnlineGame()">Crea Codice Stanza</button>
+                    <h3>1. Apri Stanza (Capo Stanza)</h3>
+                    <div class="row-gap">
+                        <input type="text" id="host-room-name" placeholder="Parola segreta (es. DRAGO)" maxlength="14">
+                        <button id="btn-host" onclick="hostOnlineGame()">Apri Stanza</button>
+                    </div>
                     <p id="host-info" class="code-box hidden"></p>
                     <div id="connected-players"></div>
                     <button id="btn-start-online" class="hidden" onclick="startOnlineMatch()">Avvia Partita Online</button>
                 </div>
                 <div>
-                    <h3>Unisciti (Client)</h3>
-                    <input type="text" id="join-code" placeholder="Es. NINJA-1234" maxlength="10">
-                    <button onclick="joinOnlineGame()">Entra nella Stanza</button>
+                    <h3>2. Entra nella Stanza (Amici)</h3>
+                    <div class="row-gap">
+                        <input type="text" id="join-code" placeholder="Parola segreta (es. DRAGO)" maxlength="14">
+                        <button onclick="joinOnlineGame()">Entra</button>
+                    </div>
                     <p id="client-status"></p>
                 </div>
             </div>
         </div>
-    </div>
 
     <div id="game-screen" class="screen">
         <main class="arena">
