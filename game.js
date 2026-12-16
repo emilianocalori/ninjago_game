@@ -30,7 +30,8 @@ let gameState = {
     winner: null,
     isAnimating: false,
     activeEvent: null,
-    turnTimeLeft: 30
+    turnTimeLeft: 30,
+    chat: new Array()
 };
 
 let peer = null;
@@ -171,6 +172,7 @@ function hostOnlineGame() {
         myPeerId = id;
         gameState.mode = "host";
         gameState.players = new Array(createPlayerObj(id, chosenIdx, customName));
+        gameState.chat = new Array({ author: "Sensei Wu", color: "#f5b800", text: "Benvenuti nel Dojo! Scrivete qui per parlare." });
         infoBox.textContent = "Stanza Aperta! Parola: " + word;
         updateLobbyPlayers();
     });
@@ -197,7 +199,8 @@ function hostOnlineGame() {
                 if (taken.includes(finalIdx)) {
                     finalIdx = NINJAS.findIndex((_, idx) => !taken.includes(idx));
                 }
-                gameState.players.push(createPlayerObj(conn.peer, finalIdx, msg.name));
+                const newPlayer = createPlayerObj(conn.peer, finalIdx, msg.name);
+                gameState.players.push(newPlayer);
                 updateLobbyPlayers();
                 const startBtn = document.getElementById("btn-start-online");
                 if (startBtn) startBtn.classList.remove("hidden");
@@ -209,6 +212,8 @@ function hostOnlineGame() {
                 }
             } else if (msg.type === "RESTART_REQUEST" && gameState.winner) {
                 resetMatch();
+            } else if (msg.type === "CHAT_MSG") {
+                appendChatMessage(msg.author, msg.color, msg.text);
             }
         });
     });
@@ -291,6 +296,31 @@ function joinOnlineGame() {
 
 function broadcastState(soundName = null) {
     connections.forEach(conn => conn.send({ type: "STATE_UPDATE", state: gameState, sound: soundName }));
+}
+
+function appendChatMessage(author, color, text) {
+    if (!gameState.chat) gameState.chat = new Array();
+    gameState.chat.push({ author: author, color: color, text: text });
+    if (gameState.chat.length > 35) gameState.chat.shift();
+    syncAndRender("step");
+}
+
+function sendChatMessage() {
+    const input = document.getElementById("chat-input");
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+
+    const me = gameState.players.find(p => p.id === myPeerId) || gameState.players[0];
+    const author = me ? me.name : "Ninja";
+    const color = me ? me.color : "#f5b800";
+
+    if (gameState.mode === "client" && hostConn) {
+        hostConn.send({ type: "CHAT_MSG", author: author, color: color, text: text });
+    } else {
+        appendChatMessage(author, color, text);
+    }
 }
 
 function stopTurnTimer() {
@@ -753,6 +783,42 @@ function render() {
             cardsEl.appendChild(card);
         });
     }
+
+    const arenaEl = document.getElementById("arena-container");
+    const chatPanel = document.getElementById("chat-panel");
+    const chatBox = document.getElementById("chat-messages");
+
+    if (arenaEl && chatPanel) {
+        if (gameState.mode !== "local") {
+            arenaEl.classList.add("with-chat");
+            chatPanel.classList.remove("hidden");
+        } else {
+            arenaEl.classList.remove("with-chat");
+            chatPanel.classList.add("hidden");
+        }
+    }
+
+    if (chatBox && gameState.chat) {
+        chatBox.innerHTML = "";
+        gameState.chat.forEach(m => {
+            const item = document.createElement("div");
+            item.className = "chat-msg";
+            item.style.borderLeftColor = m.color;
+
+            const auth = document.createElement("div");
+            auth.className = "chat-msg-author";
+            auth.style.color = m.color;
+            auth.textContent = m.author;
+
+            const body = document.createElement("div");
+            body.textContent = m.text;
+
+            item.appendChild(auth);
+            item.appendChild(body);
+            chatBox.appendChild(item);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
 }
 
 function goHome() {
@@ -782,7 +848,8 @@ function goHome() {
         winner: null,
         isAnimating: false,
         activeEvent: null,
-        turnTimeLeft: 30
+        turnTimeLeft: 30,
+        chat: new Array()
     };
 
     const btnHost = document.getElementById("btn-host");
@@ -803,4 +870,5 @@ function goHome() {
     document.getElementById("game-screen").classList.remove("active");
     document.getElementById("lobby").classList.add("active");
 }
+
 
