@@ -51,22 +51,22 @@ button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f131a; color: white; font-size: 1rem; }
 .code-box { font-size: 1.4rem; font-weight: bold; color: #38bdf8; background: #0f131a; padding: 10px; border-radius: 8px; text-align: center; }
 
-/* ARENA DI GIOCO 3D */
+/* ARENA DI GIOCO 3D RESPONSIVA */
 #game-screen.active {
     height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: 12px 18px;
     overflow: hidden;
 }
 
 .arena {
     display: grid;
-    grid-template-columns: auto 340px;
-    gap: 24px;
+    grid-template-columns: 1fr 330px;
+    gap: 20px;
     align-items: center;
-    max-width: 1140px;
+    max-width: 1120px;
     width: 100%;
     height: 100%;
 }
@@ -76,25 +76,26 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
     height: 100%;
-    perspective: 1150px;
+    perspective: 1200px;
 }
 
-/* TAVOLO INCLINATO IN PROSPETTIVA 3D */
+/* TAVOLO INCLINATO CONTENUTO NELLA FINESTRA */
 .board-frame {
     position: relative;
-    width: min(86vh, 635px);
-    height: min(86vh, 635px);
+    width: min(78vh, 52vw, 570px);
+    height: min(78vh, 52vw, 570px);
     background: linear-gradient(145deg, #241c30 0%, #0e121c 100%);
     padding: 14px;
-    border-radius: 22px;
+    border-radius: 20px;
     border: 4px solid var(--gold);
-    transform: rotateX(24deg) translateY(-10px);
+    transform: rotateX(16deg);
     transform-style: preserve-3d;
     box-shadow:
-        0 14px 0 #785000,
-        0 32px 55px rgba(0, 0, 0, 0.9),
-        inset 0 0 35px rgba(245, 184, 0, 0.22);
+        0 12px 0 #785000,
+        0 26px 45px rgba(0, 0, 0, 0.85),
+        inset 0 0 30px rgba(245, 184, 0, 0.2);
 }
 
 .board-svg {
@@ -104,8 +105,8 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
     width: calc(100% - 28px);
     height: calc(100% - 28px);
     pointer-events: none;
-    z-index: 3;
-    transform: translateZ(2px);
+    z-index: 2;
+    transform: translateZ(1px);
 }
 
 .board {
@@ -114,51 +115,50 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-template-rows: repeat(7, 1fr);
-    gap: 7px;
+    gap: 6px;
     position: relative;
     z-index: 1;
     transform-style: preserve-3d;
 }
 
-/* CASELLE 3D CON GRADINI A PIRAMIDE VERSO IL MONASTERO */
+/* GRADONI A PIRAMIDE CONTENUTI NELLA CORNICE */
 .cell {
-    border-radius: 10px;
+    border-radius: 9px;
     padding: 4px 5px;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     border: 1.5px solid rgba(255,255,255,0.2);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     transform-style: preserve-3d;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* 4 Livelli di altitudine della montagna */
 .cell.ring-0 {
-    transform: translateZ(4px);
-    box-shadow: 0 5px 0 rgba(0,0,0,0.65), 0 8px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    transform: translateZ(2px);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.65), 0 6px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
 }
 .cell.ring-1 {
-    transform: translateZ(16px);
-    box-shadow: 0 12px 0 #131c2e, 0 16px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.28);
+    transform: translateZ(10px) scale(0.985);
+    box-shadow: 0 9px 0 #131c2e, 0 13px 15px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.28);
 }
 .cell.ring-2 {
-    transform: translateZ(30px);
-    box-shadow: 0 18px 0 #241838, 0 24px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.35);
+    transform: translateZ(18px) scale(0.97);
+    box-shadow: 0 14px 0 #241838, 0 19px 20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.35);
 }
 .cell.ring-3 {
-    transform: translateZ(48px) scale(1.06);
-    box-shadow: 0 26px 0 #78350f, 0 34px 32px rgba(0,0,0,0.85), 0 0 25px rgba(253, 224, 71, 0.8);
+    transform: translateZ(28px) scale(1.02);
+    box-shadow: 0 20px 0 #78350f, 0 26px 26px rgba(0,0,0,0.85), 0 0 22px rgba(253, 224, 71, 0.85);
 }
 
 .cell::before {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     background-image: radial-gradient(rgba(255, 255, 255, 0.11) 22%, transparent 25%);
-    background-size: 15px 15px;
+    background-size: 14px 14px;
     pointer-events: none;
 }
 
@@ -183,44 +183,52 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
 
 .cell.active-cell {
     border-color: #fde047;
-    filter: brightness(1.18);
+    filter: brightness(1.16);
     z-index: 6;
 }
 .cell-header { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
 .cell-num {
-    font-weight: 900; font-size: 0.68rem; color: #f8fafc;
-    background: rgba(0, 0, 0, 0.5); padding: 1px 5px; border-radius: 4px;
+    font-weight: 900; font-size: 0.65rem; color: #f8fafc;
+    background: rgba(0, 0, 0, 0.5); padding: 1px 4px; border-radius: 4px;
 }
-.cell-arrow { font-size: 0.78rem; color: #fde047; font-weight: 900; text-shadow: 0 1px 2px black; }
-.cell-center { display: flex; flex-direction: column; align-items: center; line-height: 1.05; position: relative; z-index: 2; }
-.cell-icon { font-size: 1.2rem; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.7)); }
-.cell-label { font-size: 0.56rem; color: #f8fafc; text-align: center; font-weight: 700; text-shadow: 0 1px 2px black; }
+.cell-arrow { font-size: 0.75rem; color: #fde047; font-weight: 900; text-shadow: 0 1px 2px black; }
+.cell-center {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.05; position: relative; z-index: 2; margin-bottom: 2px;
+}
+.cell-icon { font-size: 1.15rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.7)); }
+.cell-label { font-size: 0.54rem; color: #f8fafc; text-align: center; font-weight: 700; text-shadow: 0 1px 2px black; }
 .cell.finish .cell-label { color: #1e1b18; text-shadow: none; font-weight: 900; }
 
-/* SEGNALINI TESTA MINIFIG LEGO 3D */
+/* SEGNALINI TESTA MINIFIG LEGO 3D CENTRATI NELLA CELLA */
 .tokens {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    align-items: center;
     justify-content: center;
-    min-height: 24px;
-    position: relative;
-    z-index: 10;
+    align-content: center;
+    padding: 6px;
+    z-index: 12;
+    pointer-events: none;
     transform-style: preserve-3d;
 }
 
 .token {
-    width: 20px;
-    height: 22px;
-    border-radius: 6px 6px 5px 5px;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    background-image: linear-gradient(90deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,0.45) 100%);
+    width: 24px;
+    height: 26px;
+    border-radius: 7px 7px 6px 6px;
+    border: 1.5px solid #ffffff;
+    background-image: linear-gradient(105deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.45) 100%);
     box-shadow:
-        0 4px 0 rgba(0, 0, 0, 0.75),
-        0 7px 10px rgba(0, 0, 0, 0.85),
-        inset 0 2px 3px rgba(255, 255, 255, 0.6);
+        0 5px 0 #1e293b,
+        0 9px 12px rgba(0, 0, 0, 0.9),
+        inset 0 2px 3px rgba(255, 255, 255, 0.7);
     position: relative;
-    transform: rotateX(-20deg) translateZ(10px);
+    transform-origin: bottom center;
+    transform: rotateX(-16deg) translateZ(14px);
     animation: hop3D 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     align-items: center;
@@ -231,31 +239,31 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
 .token::before {
     content: "";
     position: absolute;
-    top: -5px;
-    left: 4px;
-    right: 4px;
-    height: 4px;
+    top: -6px;
+    left: 5px;
+    right: 5px;
+    height: 5px;
     background: inherit;
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border: 1.5px solid #ffffff;
     border-bottom: none;
-    border-radius: 3px 3px 0 0;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+    border-radius: 4px 4px 0 0;
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.7);
 }
 
 /* Visiera gialla con occhi ninja */
 .token::after {
     content: "👀";
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1;
     background: linear-gradient(180deg, #fef08a, #eab308);
     padding: 1px 2px;
-    border-radius: 2px;
+    border-radius: 3px;
     box-shadow: inset 0 0 2px rgba(0,0,0,0.5);
 }
 
 @keyframes hop3D {
-    0% { transform: rotateX(-20deg) translateZ(28px) scale(1.25); }
-    100% { transform: rotateX(-20deg) translateZ(10px) scale(1); }
+    0% { transform: rotateX(-16deg) translateZ(34px) scale(1.22); }
+    100% { transform: rotateX(-16deg) translateZ(14px) scale(1); }
 }
 
 /* PANNELLO CONTROLLO DESTRO (HUD) */
@@ -341,5 +349,6 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
 @media (max-width: 900px) {
     #game-screen.active { height: auto; overflow: auto; }
     .arena { grid-template-columns: 1fr; }
-    .board-frame { width: min(92vw, 480px); height: min(92vw, 480px); transform: rotateX(16deg); }
+    .board-frame { width: min(88vw, 460px); height: min(88vw, 460px); transform: rotateX(12deg); }
 }
+
