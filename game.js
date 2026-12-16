@@ -1,12 +1,4 @@
 
-
-let peer = null;
-let connections = new Array();
-let hostConn = null;
-let myPeerId = null;
-let turnTimerInterval = null;
-
-
 const NINJAS = new Array(
     { name: "Kai", element: "Fuoco", color: "#ef4444" },
     { name: "Jay", element: "Fulmine", color: "#3b82f6" },
@@ -45,6 +37,7 @@ let peer = null;
 let connections = new Array();
 let hostConn = null;
 let myPeerId = null;
+let turnTimerInterval = null;
 
 function renderLocalSetup() {
     const count = parseInt(document.getElementById("local-count").value);
