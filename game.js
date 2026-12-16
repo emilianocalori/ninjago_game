@@ -130,19 +130,35 @@ function startLocalGame() {
 function hostOnlineGame() {
     initAudio();
     startMusic();
+
+    const infoBox = document.getElementById("host-info");
+    infoBox.classList.remove("hidden");
+
+    if (typeof Peer === "undefined") {
+        infoBox.textContent = "Errore: libreria PeerJS non caricata. Ricarica la pagina (Ctrl+F5).";
+        return;
+    }
+
+    infoBox.textContent = "Connessione al server P2P...";
+    document.getElementById("btn-host").disabled = true;
+
     const customName = document.getElementById("online-name").value;
     const chosenIdx = parseInt(document.getElementById("online-ninja").value);
     const roomCode = "NINJA-" + Math.floor(1000 + Math.random() * 9000);
-    peer = new Peer(roomCode);
+
+    peer = new Peer(roomCode, { debug: 2 });
 
     peer.on("open", (id) => {
         myPeerId = id;
         gameState.mode = "host";
         gameState.players = new Array(createPlayerObj(id, chosenIdx, customName));
-        document.getElementById("host-info").textContent = "Codice Stanza: " + id;
-        document.getElementById("host-info").classList.remove("hidden");
-        document.getElementById("btn-host").disabled = true;
+        infoBox.textContent = "Codice Stanza: " + id;
         updateLobbyPlayers();
+    });
+
+    peer.on("error", (err) => {
+        infoBox.textContent = "Errore rete (" + err.type + "). Riprova!";
+        document.getElementById("btn-host").disabled = false;
     });
 
     peer.on("connection", (conn) => {
@@ -165,14 +181,13 @@ function hostOnlineGame() {
                 if (currentPlayer.id === conn.peer) {
                     executeTurn();
                 }
-                
             } else if (msg.type === "RESTART_REQUEST" && gameState.winner) {
-    resetMatch();
-}
-            
+                resetMatch();
+            }
         });
     });
 }
+
 
 function updateLobbyPlayers() {
     const div = document.getElementById("connected-players");
