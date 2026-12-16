@@ -44,9 +44,10 @@ function sanitizeRoomWord(raw) {
 }
 
 function renderLocalSetup() {
-    const count = parseInt(document.getElementById("local-count").value);
+    const countEl = document.getElementById("local-count");
     const box = document.getElementById("local-players-setup");
-    if (!box) return;
+    if (!countEl || !box) return;
+    const count = parseInt(countEl.value);
     box.innerHTML = "";
     for (let i = 0; i < count; i++) {
         const row = document.createElement("div");
@@ -114,16 +115,18 @@ function createPlayerObj(id, ninjaIdx, customName) {
 }
 
 function startLocalGame() {
-    initAudio();
-    startMusic();
+    if (typeof initAudio === "function") initAudio();
+    if (typeof startMusic === "function") startMusic();
     const count = parseInt(document.getElementById("local-count").value);
     const usedNinjas = new Array();
     gameState.mode = "local";
     gameState.players = new Array();
 
     for (let i = 0; i < count; i++) {
-        const nameVal = document.getElementById("local-name-" + i).value;
-        let chosenIdx = parseInt(document.getElementById("local-ninja-" + i).value);
+        const nameInput = document.getElementById("local-name-" + i);
+        const ninjaSelect = document.getElementById("local-ninja-" + i);
+        const nameVal = nameInput ? nameInput.value : "";
+        let chosenIdx = ninjaSelect ? parseInt(ninjaSelect.value) : i;
         if (usedNinjas.includes(chosenIdx)) {
             chosenIdx = NINJAS.findIndex((_, idx) => !usedNinjas.includes(idx));
         }
@@ -135,8 +138,8 @@ function startLocalGame() {
 }
 
 function hostOnlineGame() {
-    initAudio();
-    startMusic();
+    if (typeof initAudio === "function") initAudio();
+    if (typeof startMusic === "function") startMusic();
 
     const infoBox = document.getElementById("host-info");
     infoBox.classList.remove("hidden");
@@ -146,16 +149,17 @@ function hostOnlineGame() {
         return;
     }
 
-    let word = sanitizeRoomWord(document.getElementById("host-room-name").value);
+    const hostInput = document.getElementById("host-room-name");
+    let word = sanitizeRoomWord(hostInput ? hostInput.value : "");
     if (!word) {
         word = "NINJA" + Math.floor(10 + Math.random() * 89);
-        document.getElementById("host-room-name").value = word;
+        if (hostInput) hostInput.value = word;
     }
 
     const fullPeerId = ROOM_PREFIX + word;
     infoBox.textContent = "Apertura stanza '" + word + "'...";
     document.getElementById("btn-host").disabled = true;
-    document.getElementById("host-room-name").disabled = true;
+    if (hostInput) hostInput.disabled = true;
     document.getElementById("join-code").disabled = true;
 
     const customName = document.getElementById("online-name").value;
@@ -178,7 +182,7 @@ function hostOnlineGame() {
             infoBox.textContent = "Errore rete (" + err.type + "). Riprova!";
         }
         document.getElementById("btn-host").disabled = false;
-        document.getElementById("host-room-name").disabled = false;
+        if (hostInput) hostInput.disabled = false;
         document.getElementById("join-code").disabled = false;
     });
 
@@ -195,11 +199,12 @@ function hostOnlineGame() {
                 }
                 gameState.players.push(createPlayerObj(conn.peer, finalIdx, msg.name));
                 updateLobbyPlayers();
-                document.getElementById("btn-start-online").classList.remove("hidden");
+                const startBtn = document.getElementById("btn-start-online");
+                if (startBtn) startBtn.classList.remove("hidden");
                 connections.forEach(c => c.send({ type: "LOBBY_UPDATE", players: gameState.players }));
             } else if (msg.type === "ROLL_REQUEST" && !gameState.isAnimating) {
                 const currentPlayer = gameState.players[gameState.currentTurn];
-                if (currentPlayer.id === conn.peer) {
+                if (currentPlayer && currentPlayer.id === conn.peer) {
                     executeTurn();
                 }
             } else if (msg.type === "RESTART_REQUEST" && gameState.winner) {
@@ -208,11 +213,12 @@ function hostOnlineGame() {
         });
     });
 }
-
 function updateLobbyPlayers() {
     const div = document.getElementById("connected-players");
-    div.textContent = "Giocatori pronti (" + gameState.players.length + "/6): " +
-        gameState.players.map(p => p.name).join(", ");
+    if (div) {
+        div.textContent = "Giocatori pronti (" + gameState.players.length + "/6): " +
+            gameState.players.map(p => p.name).join(", ");
+    }
 }
 
 function startOnlineMatch() {
@@ -223,8 +229,8 @@ function startOnlineMatch() {
 }
 
 function joinOnlineGame() {
-    initAudio();
-    startMusic();
+    if (typeof initAudio === "function") initAudio();
+    if (typeof startMusic === "function") startMusic();
 
     const statusEl = document.getElementById("client-status");
     if (typeof Peer === "undefined") {
@@ -265,7 +271,7 @@ function joinOnlineGame() {
                 const names = msg.players.map(p => p.name).join(", ");
                 statusEl.textContent = "Nella stanza '" + word + "' (" + msg.players.length + "/6): " + names;
             } else if (msg.type === "STATE_UPDATE") {
-                if (msg.sound && SFX[msg.sound]) SFX[msg.sound]();
+                if (msg.sound && typeof SFX !== "undefined" && SFX[msg.sound]) SFX[msg.sound]();
                 gameState = msg.state;
                 gameState.mode = "client";
                 showGameScreen();
@@ -333,9 +339,11 @@ function onRollClick() {
 
 async function triggerEventBanner(icon, title, desc, type = "", duration = 1800) {
     gameState.activeEvent = { icon, title, desc, type };
-    if (type === "bonus") SFX.bonus();
-    else if (type === "trap") SFX.trap();
-    else if (type === "win") SFX.win();
+    if (typeof SFX !== "undefined") {
+        if (type === "bonus") SFX.bonus();
+        else if (type === "trap") SFX.trap();
+        else if (type === "win") SFX.win();
+    }
     syncAndRender(type || null);
     if (duration > 0) {
         await sleep(duration);
@@ -368,7 +376,6 @@ function resetMatch() {
     startTurnTimer();
 }
 
-
 async function movePlayerAnimated(player, steps, forward = true) {
     for (let s = 0; s < steps; s++) {
         if (forward) {
@@ -381,16 +388,15 @@ async function movePlayerAnimated(player, steps, forward = true) {
         } else {
             if (player.pos > 1) player.pos--;
         }
-        SFX.step();
+        if (typeof SFX !== "undefined") SFX.step();
         syncAndRender("step");
         await sleep(190);
     }
 }
-
 async function executeTurn() {
-    const p = gameState.players[gameState.currentTurn];
     stopTurnTimer();
-    
+    const p = gameState.players[gameState.currentTurn];
+
     if (p.skipTurns > 0) {
         p.skipTurns--;
         p.lastMove = "🍵 Beve il tè e salta il turno";
@@ -420,14 +426,14 @@ async function executeTurn() {
     syncAndRender();
 
     const diceEl = document.getElementById("dice-display");
-    diceEl.classList.add("dice-rolling");
+    if (diceEl) diceEl.classList.add("dice-rolling");
     for (let i = 0; i < 6; i++) {
         gameState.lastDice = Math.floor(Math.random() * 6) + 1;
-        SFX.dice();
+        if (typeof SFX !== "undefined") SFX.dice();
         render();
         await sleep(65);
     }
-    diceEl.classList.remove("dice-rolling");
+    if (diceEl) diceEl.classList.remove("dice-rolling");
 
     const dice = Math.floor(Math.random() * 6) + 1;
     gameState.lastDice = dice;
@@ -478,7 +484,7 @@ async function executeTurn() {
 
     gameState.isAnimating = false;
 
-  if (p.pos === TOTAL_CELLS) {
+    if (p.pos === TOTAL_CELLS) {
         gameState.winner = p.name;
         p.lastMove = "🏆 MAESTRO DELLO SPINJITZU!";
         await triggerEventBanner("🏆", "VITTORIA!", p.name + " raggiunge il Monastero ed è il Maestro dello Spinjitzu!", "win", 0);
@@ -489,7 +495,6 @@ async function executeTurn() {
     } else {
         syncAndRender();
     }
-
 }
 
 function nextTurn(soundName = null) {
@@ -573,6 +578,7 @@ function render() {
     drawBoardPaths(coords);
 
     const board = document.getElementById("board");
+    if (!board) return;
     board.innerHTML = "";
     const activePlayer = gameState.players[gameState.currentTurn];
 
@@ -581,11 +587,10 @@ function render() {
         const prev = coords[i - 1];
         const next = coords[i + 1];
         const biome = getBiomeInfo(i);
-
         const ring = Math.min(curr.row - 1, 7 - curr.row, curr.col - 1, 7 - curr.col);
+
         const cell = document.createElement("div");
         cell.className = "cell " + biome.cls + " ring-" + ring;
-
         if (activePlayer && activePlayer.pos === i) cell.classList.add("active-cell");
         cell.style.gridRow = curr.row;
         cell.style.gridColumn = curr.col;
@@ -657,95 +662,100 @@ function render() {
     }
 
     const toast = document.getElementById("event-toast");
-    if (gameState.activeEvent) {
-        toast.className = "event-toast " + (gameState.activeEvent.type || "");
-        document.getElementById("toast-icon").textContent = gameState.activeEvent.icon;
-        document.getElementById("toast-title").textContent = gameState.activeEvent.title;
-        document.getElementById("toast-desc").textContent = gameState.activeEvent.desc;
-    } else {
-        toast.className = "event-toast hidden";
+    if (toast) {
+        if (gameState.activeEvent) {
+            toast.className = "event-toast " + (gameState.activeEvent.type || "");
+            document.getElementById("toast-icon").textContent = gameState.activeEvent.icon;
+            document.getElementById("toast-title").textContent = gameState.activeEvent.title;
+            document.getElementById("toast-desc").textContent = gameState.activeEvent.desc;
+        } else {
+            toast.className = "event-toast hidden";
+        }
     }
 
     const banner = document.getElementById("turn-banner");
     const biomeBanner = document.getElementById("biome-banner");
+    const timerEl = document.getElementById("turn-timer");
     const rollBtn = document.getElementById("roll-btn");
     const restartBtn = document.getElementById("restart-btn");
 
-    banner.innerHTML = "";
-    if (gameState.winner) {
-        banner.textContent = "🏆 VINCITORE: " + gameState.winner;
-        biomeBanner.textContent = "⛩️ Maestro dello Spinjitzu";
-        const timerEl = document.getElementById("turn-timer");
-        if (timerEl) {
-            if (gameState.mode !== "local" && !gameState.winner) {
-                timerEl.classList.remove("hidden");
-                timerEl.textContent = "⏳ " + gameState.turnTimeLeft + "s";
-                if (gameState.turnTimeLeft <= 5) timerEl.classList.add("urgent");
-                else timerEl.classList.remove("urgent");
+    if (banner && rollBtn) {
+        banner.innerHTML = "";
+        if (gameState.winner) {
+            banner.textContent = "🏆 VINCITORE: " + gameState.winner;
+            if (biomeBanner) biomeBanner.textContent = "⛩️ Maestro dello Spinjitzu";
+            rollBtn.classList.add("hidden");
+            if (restartBtn) restartBtn.classList.remove("hidden");
+        } else if (activePlayer) {
+            rollBtn.classList.remove("hidden");
+            if (restartBtn) restartBtn.classList.add("hidden");
+
+            banner.appendChild(document.createTextNode("Turno di: "));
+            const nameSpan = document.createElement("span");
+            nameSpan.style.color = activePlayer.color;
+            nameSpan.textContent = activePlayer.name;
+            banner.appendChild(nameSpan);
+            if (biomeBanner) biomeBanner.textContent = getBiomeInfo(activePlayer.pos).name;
+
+            if (gameState.isAnimating) {
+                rollBtn.disabled = true;
+            } else if (gameState.mode === "local") {
+                rollBtn.disabled = false;
             } else {
-            timerEl.classList.add("hidden");
+                rollBtn.disabled = (activePlayer.id !== myPeerId);
             }
-        }
-        rollBtn.classList.add("hidden");
-        restartBtn.classList.remove("hidden");
-    } else {
-        rollBtn.classList.remove("hidden");
-        restartBtn.classList.add("hidden");
-
-        banner.appendChild(document.createTextNode("Turno di: "));
-        const nameSpan = document.createElement("span");
-        nameSpan.style.color = activePlayer.color;
-        nameSpan.textContent = activePlayer.name;
-        banner.appendChild(nameSpan);
-        biomeBanner.textContent = getBiomeInfo(activePlayer.pos).name;
-
-        if (gameState.isAnimating) {
-            rollBtn.disabled = true;
-        } else if (gameState.mode === "local") {
-            rollBtn.disabled = false;
-        } else {
-            rollBtn.disabled = (activePlayer.id !== myPeerId);
         }
     }
 
-    document.getElementById("dice-display").textContent = "🎲 " + gameState.lastDice;
+    if (timerEl) {
+        if (gameState.mode !== "local" && !gameState.winner) {
+            timerEl.classList.remove("hidden");
+            timerEl.textContent = "⏳ " + gameState.turnTimeLeft + "s";
+            if (gameState.turnTimeLeft <= 5) timerEl.classList.add("urgent");
+            else timerEl.classList.remove("urgent");
+        } else {
+            timerEl.classList.add("hidden");
+        }
+    }
+
+    const diceDisplay = document.getElementById("dice-display");
+    if (diceDisplay) diceDisplay.textContent = "🎲 " + gameState.lastDice;
 
     const cardsEl = document.getElementById("players-cards");
-    cardsEl.innerHTML = "";
-    gameState.players.forEach((p, idx) => {
-        const card = document.createElement("div");
-        card.className = "player-card" + (idx === gameState.currentTurn && !gameState.winner ? " is-turn" : "");
-        card.style.borderLeftColor = p.color;
+    if (cardsEl) {
+        cardsEl.innerHTML = "";
+        gameState.players.forEach((p, idx) => {
+            const card = document.createElement("div");
+            card.className = "player-card" + (idx === gameState.currentTurn && !gameState.winner ? " is-turn" : "");
+            card.style.borderLeftColor = p.color;
 
-        const topRow = document.createElement("div");
-        topRow.className = "pc-header";
-        const nameEl = document.createElement("span");
-        nameEl.style.color = p.color;
-        nameEl.textContent = p.name;
-        const posEl = document.createElement("span");
-        posEl.className = "pc-pos";
-        posEl.textContent = "Casella " + p.pos;
-        topRow.appendChild(nameEl);
-        topRow.appendChild(posEl);
+            const topRow = document.createElement("div");
+            topRow.className = "pc-header";
+            const nameEl = document.createElement("span");
+            nameEl.style.color = p.color;
+            nameEl.textContent = p.name;
+            const posEl = document.createElement("span");
+            posEl.className = "pc-pos";
+            posEl.textContent = "Casella " + p.pos;
+            topRow.appendChild(nameEl);
+            topRow.appendChild(posEl);
 
-        const moveEl = document.createElement("div");
-        moveEl.className = "pc-move";
-        moveEl.textContent = p.lastMove;
+            const moveEl = document.createElement("div");
+            moveEl.className = "pc-move";
+            moveEl.textContent = p.lastMove;
 
-        card.appendChild(topRow);
-        card.appendChild(moveEl);
-        cardsEl.appendChild(card);
-    });
+            card.appendChild(topRow);
+            card.appendChild(moveEl);
+            cardsEl.appendChild(card);
+        });
+    }
 }
 
 function goHome() {
-    stopTurnTimer();
     if (gameState.isAnimating) return;
-
-    // Ferma la musica
+    stopTurnTimer();
     if (typeof stopMusic === "function") stopMusic();
 
-    // Chiude eventuali connessioni PeerJS attive
     if (hostConn) {
         hostConn.close();
         hostConn = null;
@@ -760,7 +770,6 @@ function goHome() {
     }
     myPeerId = null;
 
-    // Resetta lo stato della partita e la lobby online
     gameState = {
         mode: "local",
         players: new Array(),
@@ -768,11 +777,16 @@ function goHome() {
         lastDice: "-",
         winner: null,
         isAnimating: false,
-        activeEvent: null
+        activeEvent: null,
+        turnTimeLeft: 30
     };
 
     const btnHost = document.getElementById("btn-host");
     if (btnHost) btnHost.disabled = false;
+    const hostInput = document.getElementById("host-room-name");
+    if (hostInput) hostInput.disabled = false;
+    const joinInput = document.getElementById("join-code");
+    if (joinInput) joinInput.disabled = false;
     const hostInfo = document.getElementById("host-info");
     if (hostInfo) hostInfo.classList.add("hidden");
     const btnStartOnline = document.getElementById("btn-start-online");
@@ -781,16 +795,7 @@ function goHome() {
     if (connPlayers) connPlayers.textContent = "";
     const clientStatus = document.getElementById("client-status");
     if (clientStatus) clientStatus.textContent = "";
-    const hostInput = document.getElementById("host-room-name"); 
-    if (hostInput) hostInput.disabled = false;
 
-    // Torna alla schermata iniziale
-    const joinInput = document.getElementById("join-code");
-    if (joinInput) {
-        joinInput.disabled = false;
-        joinInput.placeholder = "Es. NINJA-1234";
-    }
     document.getElementById("game-screen").classList.remove("active");
     document.getElementById("lobby").classList.add("active");
-   
 }
