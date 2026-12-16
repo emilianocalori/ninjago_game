@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LEGO Ninjago - La Via dello Spinjitzu</title>
     <link rel="stylesheet" href="style.css">
-       <script>
-        (function() {
-            var s = document.createElement("script");
-            s.src = ["https:/", "unpkg.com", "peerjs@1.5.4", "dist", "peerjs.min.js"].join("/");
-            document.head.appendChild(s);
-        })();
+    <script src="https://cloudflare.com"></script>
+    <script>
+        if (typeof Peer === "undefined") {
+            document.write('<scr' + 'ipt src="https://jsdelivr.net"><\/scr' + 'ipt>');
+        }
     </script>
 </head>
 <body>
