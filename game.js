@@ -1,4 +1,3 @@
-
 const NINJAS = new Array(
     { name: "Kai", element: "Fuoco", color: "#ef4444" },
     { name: "Jay", element: "Fulmine", color: "#3b82f6" },
@@ -10,6 +9,7 @@ const NINJAS = new Array(
 
 const TOTAL_CELLS = 49;
 const DRAGON_CELLS = new Array(5, 9, 14, 18, 23, 27, 32, 36, 41, 45);
+const ROOM_PREFIX = "NINJAGO-DOJO-";
 
 const SPECIAL_CELLS = {
     1:  { icon: "🏯", label: "PARTENZA", type: "" },
@@ -38,6 +38,10 @@ let connections = new Array();
 let hostConn = null;
 let myPeerId = null;
 let turnTimerInterval = null;
+
+function sanitizeRoomWord(raw) {
+    return raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
 
 function renderLocalSetup() {
     const count = parseInt(document.getElementById("local-count").value);
@@ -138,32 +142,44 @@ function hostOnlineGame() {
     infoBox.classList.remove("hidden");
 
     if (typeof Peer === "undefined") {
-        infoBox.textContent = "Errore: libreria PeerJS non caricata. Ricarica la pagina (Ctrl+F5).";
+        infoBox.textContent = "Errore: libreria di rete non caricata. Ricarica la pagina.";
         return;
     }
 
-    infoBox.textContent = "Connessione al server P2P...";
+    let word = sanitizeRoomWord(document.getElementById("host-room-name").value);
+    if (!word) {
+        word = "NINJA" + Math.floor(10 + Math.random() * 89);
+        document.getElementById("host-room-name").value = word;
+    }
+
+    const fullPeerId = ROOM_PREFIX + word;
+    infoBox.textContent = "Apertura stanza '" + word + "'...";
     document.getElementById("btn-host").disabled = true;
+    document.getElementById("host-room-name").disabled = true;
     document.getElementById("join-code").disabled = true;
-    document.getElementById("join-code").placeholder = "Sei già l'Host della stanza";
-    
+
     const customName = document.getElementById("online-name").value;
     const chosenIdx = parseInt(document.getElementById("online-ninja").value);
-    const roomCode = "NINJA-" + Math.floor(1000 + Math.random() * 9000);
 
-    peer = new Peer(roomCode, { debug: 2 });
+    peer = new Peer(fullPeerId);
 
     peer.on("open", (id) => {
         myPeerId = id;
         gameState.mode = "host";
         gameState.players = new Array(createPlayerObj(id, chosenIdx, customName));
-        infoBox.textContent = "Codice Stanza: " + id;
+        infoBox.textContent = "Stanza Aperta! Parola: " + word;
         updateLobbyPlayers();
     });
 
     peer.on("error", (err) => {
-        infoBox.textContent = "Errore rete (" + err.type + "). Riprova!";
+        if (err.type === "unavailable-id") {
+            infoBox.textContent = "La parola '" + word + "' è già in uso! Scegline un'altra.";
+        } else {
+            infoBox.textContent = "Errore rete (" + err.type + "). Riprova!";
+        }
         document.getElementById("btn-host").disabled = false;
+        document.getElementById("host-room-name").disabled = false;
+        document.getElementById("join-code").disabled = false;
     });
 
     peer.on("connection", (conn) => {
@@ -193,7 +209,6 @@ function hostOnlineGame() {
     });
 }
 
-
 function updateLobbyPlayers() {
     const div = document.getElementById("connected-players");
     div.textContent = "Giocatori pronti (" + gameState.players.length + "/6): " +
@@ -202,38 +217,53 @@ function updateLobbyPlayers() {
 
 function startOnlineMatch() {
     broadcastState();
-    startTurnTimer();
     showGameScreen();
     render();
+    startTurnTimer();
 }
 
 function joinOnlineGame() {
     initAudio();
     startMusic();
-    const code = document.getElementById("join-code").value.trim().toUpperCase();
-    
-    if (peer && peer.id === code) {
-    document.getElementById("client-status").textContent = "Sei già dentro questa stanza come Host!";
-    return;
+
+    const statusEl = document.getElementById("client-status");
+    if (typeof Peer === "undefined") {
+        statusEl.textContent = "Errore: libreria di rete non caricata.";
+        return;
     }
-    
+
+    const word = sanitizeRoomWord(document.getElementById("join-code").value);
+    if (!word) {
+        statusEl.textContent = "Scrivi prima la parola segreta della stanza!";
+        return;
+    }
+
+    const targetPeerId = ROOM_PREFIX + word;
+    if (peer && peer.id === targetPeerId) {
+        statusEl.textContent = "Sei già dentro questa stanza come Capo Stanza!";
+        return;
+    }
+
     const customName = document.getElementById("online-name").value;
     const chosenIdx = parseInt(document.getElementById("online-ninja").value);
-    if (!code) return
-    
+
+    statusEl.textContent = "Cerco la stanza '" + word + "'...";
+    if (peer) peer.destroy();
+
     peer = new Peer();
     peer.on("open", (id) => {
         myPeerId = id;
-        hostConn = peer.connect(code);
-        document.getElementById("client-status").textContent = "Connessione in corso...";
+        hostConn = peer.connect(targetPeerId);
+
         hostConn.on("open", () => {
             hostConn.send({ type: "JOIN_INFO", name: customName, ninjaIdx: chosenIdx });
-            document.getElementById("client-status").textContent = "Connesso! Attendi che l'Host avvii la partita.";
+            statusEl.textContent = "Entrato in '" + word + "'! Attendi che il Capo Stanza avvii la gara.";
         });
+
         hostConn.on("data", (msg) => {
             if (msg.type === "LOBBY_UPDATE") {
                 const names = msg.players.map(p => p.name).join(", ");
-                document.getElementById("client-status").textContent = "In stanza (" + msg.players.length + "/6): " + names;
+                statusEl.textContent = "Nella stanza '" + word + "' (" + msg.players.length + "/6): " + names;
             } else if (msg.type === "STATE_UPDATE") {
                 if (msg.sound && SFX[msg.sound]) SFX[msg.sound]();
                 gameState = msg.state;
@@ -242,6 +272,14 @@ function joinOnlineGame() {
                 render();
             }
         });
+    });
+
+    peer.on("error", (err) => {
+        if (err.type === "peer-unavailable") {
+            statusEl.textContent = "Stanza '" + word + "' non trovata! Assicurati che il tuo amico l'abbia già aperta e riprova.";
+        } else {
+            statusEl.textContent = "Errore di connessione (" + err.type + "). Riprova!";
+        }
     });
 }
 
@@ -281,8 +319,6 @@ function startTurnTimer() {
         }
     }, 1000);
 }
-
-
 
 const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
@@ -745,6 +781,8 @@ function goHome() {
     if (connPlayers) connPlayers.textContent = "";
     const clientStatus = document.getElementById("client-status");
     if (clientStatus) clientStatus.textContent = "";
+    const hostInput = document.getElementById("host-room-name"); 
+    if (hostInput) hostInput.disabled = false;
 
     // Torna alla schermata iniziale
     const joinInput = document.getElementById("join-code");
@@ -754,4 +792,5 @@ function goHome() {
     }
     document.getElementById("game-screen").classList.remove("active");
     document.getElementById("lobby").classList.add("active");
+   
 }
