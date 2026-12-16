@@ -141,7 +141,9 @@ function hostOnlineGame() {
 
     infoBox.textContent = "Connessione al server P2P...";
     document.getElementById("btn-host").disabled = true;
-
+    document.getElementById("join-code").disabled = true;
+    document.getElementById("join-code").placeholder = "Sei già l'Host della stanza";
+    
     const customName = document.getElementById("online-name").value;
     const chosenIdx = parseInt(document.getElementById("online-ninja").value);
     const roomCode = "NINJA-" + Math.floor(1000 + Math.random() * 9000);
@@ -205,10 +207,16 @@ function joinOnlineGame() {
     initAudio();
     startMusic();
     const code = document.getElementById("join-code").value.trim().toUpperCase();
+    
+    if (peer && peer.id === code) {
+    document.getElementById("client-status").textContent = "Sei già dentro questa stanza come Host!";
+    return;
+    }
+    
     const customName = document.getElementById("online-name").value;
     const chosenIdx = parseInt(document.getElementById("online-ninja").value);
-    if (!code) return;
-
+    if (!code) return
+    
     peer = new Peer();
     peer.on("open", (id) => {
         myPeerId = id;
@@ -677,6 +685,11 @@ function goHome() {
     if (clientStatus) clientStatus.textContent = "";
 
     // Torna alla schermata iniziale
+    const joinInput = document.getElementById("join-code");
+    if (joinInput) {
+        joinInput.disabled = false;
+        joinInput.placeholder = "Es. NINJA-1234";
+    }
     document.getElementById("game-screen").classList.remove("active");
     document.getElementById("lobby").classList.add("active");
 }
