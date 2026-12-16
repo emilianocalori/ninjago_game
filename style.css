@@ -1,0 +1,297 @@
+:root {
+    --bg-dark: #0c0f17;
+    --panel: #1b2232;
+    --gold: #f5b800;
+    --gold-dark: #b47b00;
+    --text: #f8fafc;
+}
+
+* { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+body {
+    margin: 0;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(245, 184, 0, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at center, #1f172b 0%, #090c12 100%);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.screen { display: none; width: 100%; }
+.screen.active { display: block; }
+.hidden { display: none !important; }
+
+/* LOBBY */
+#lobby { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+h1 { text-align: center; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 3px 12px rgba(245, 184, 0, 0.4); }
+.card {
+    background: linear-gradient(145deg, #1e2638, #141a26);
+    padding: 20px; border-radius: 14px; margin-bottom: 20px;
+    border: 2px solid #2e3a52; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+.online-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+button {
+    background: linear-gradient(180deg, #ffd026 0%, #e09f00 100%);
+    color: #111; border: none; padding: 10px 18px;
+    font-weight: 800; border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+    box-shadow: 0 4px 0 var(--gold-dark); transition: transform 0.1s;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-dark); }
+button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f131a; color: white; font-size: 1rem; }
+.code-box { font-size: 1.4rem; font-weight: bold; color: #38bdf8; background: #0f131a; padding: 10px; border-radius: 8px; text-align: center; }
+
+/* ARENA DI GIOCO */
+#game-screen.active {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+}
+
+.arena {
+    display: grid;
+    grid-template-columns: auto 340px;
+    gap: 22px;
+    align-items: center;
+    max-width: 1120px;
+    width: 100%;
+    height: 100%;
+}
+
+.board-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+/* CORNICE BASEPLATE LEGO + SVG */
+.board-frame {
+    position: relative;
+    width: min(88vh, 635px);
+    height: min(88vh, 635px);
+    background: linear-gradient(135deg, #1b1524 0%, #0d111a 100%);
+    padding: 12px;
+    border-radius: 20px;
+    border: 4px solid var(--gold);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(245, 184, 0, 0.18);
+}
+
+.board-svg {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 6px;
+    position: relative;
+    z-index: 1;
+}
+
+/* CASELLE CON TEXTURE BORCHIE LEGO */
+.cell {
+    border-radius: 9px;
+    padding: 4px 5px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 6px rgba(0,0,0,0.45);
+    font-size: 0.72rem;
+    overflow: hidden;
+}
+
+.cell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 22%, transparent 25%);
+    background-size: 16px 16px;
+    pointer-events: none;
+}
+
+/* 4 BIOMI TEMATICI */
+.cell.biome-1 { background: linear-gradient(145deg, #4a2c20, #2e1a12); border-color: #7c4a36; }
+.cell.biome-2 { background: linear-gradient(145deg, #1b4332, #0f291e); border-color: #2d6a4f; }
+.cell.biome-3 { background: linear-gradient(145deg, #32214a, #1e132e); border-color: #5a3d82; }
+.cell.biome-4 { background: linear-gradient(145deg, #5c3a14, #38220a); border-color: #9c6626; }
+
+/* CASELLE SPECIALI SOVRASCRIVONO IL BIOMA */
+.cell.dragon { background: linear-gradient(145deg, #1d4ed8, #172554); border-color: #60a5fa; }
+.cell.trap { background: linear-gradient(145deg, #9f1239, #4c0519); border-color: #fb7185; }
+.cell.bonus { background: linear-gradient(145deg, #047857, #064e3b); border-color: #34d399; }
+.cell.finish {
+    background: radial-gradient(circle, #fde047 0%, #d97706 65%, #78350f 100%);
+    border: 2.5px solid #fef08a;
+    animation: templeGlow 2s infinite alternate;
+}
+
+@keyframes templeGlow {
+    0% { box-shadow: 0 0 10px rgba(253, 224, 71, 0.4); }
+    100% { box-shadow: 0 0 24px rgba(253, 224, 71, 0.95); }
+}
+
+.cell.wall-top { border-top: 3px solid rgba(248, 250, 252, 0.55); }
+.cell.wall-bottom { border-bottom: 3px solid rgba(248, 250, 252, 0.55); }
+.cell.wall-left { border-left: 3px solid rgba(248, 250, 252, 0.55); }
+.cell.wall-right { border-right: 3px solid rgba(248, 250, 252, 0.55); }
+
+.cell.active-cell {
+    box-shadow: 0 0 16px rgba(245, 184, 0, 0.9), inset 0 0 10px rgba(245, 184, 0, 0.5);
+    border-color: #fde047;
+    z-index: 4;
+}
+.cell-header { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+.cell-num {
+    font-weight: 900; font-size: 0.68rem; color: #f8fafc;
+    background: rgba(0, 0, 0, 0.45); padding: 1px 5px; border-radius: 4px;
+}
+.cell-arrow { font-size: 0.78rem; color: #fde047; font-weight: 900; text-shadow: 0 1px 2px black; }
+.cell-center { display: flex; flex-direction: column; align-items: center; line-height: 1.05; position: relative; z-index: 2; }
+.cell-icon { font-size: 1.2rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+.cell-label { font-size: 0.56rem; color: #f8fafc; text-align: center; font-weight: 700; text-shadow: 0 1px 2px black; }
+.cell.finish .cell-label { color: #1e1b18; text-shadow: none; font-weight: 900; }
+
+/* PEDINE TESTA MINI-NINJA LEGO */
+.tokens { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; min-height: 20px; position: relative; z-index: 5; }
+.token {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.85);
+    position: relative;
+    animation: popIn 0.2s ease-out;
+    display: flex; align-items: center; justify-content: center;
+}
+/* Perno superiore testa LEGO */
+.token::before {
+    content: ""; position: absolute; top: -4px; left: 5px; right: 5px; height: 3px;
+    background: inherit; border: 1px solid #ffffff; border-bottom: none; border-radius: 2px 2px 0 0;
+}
+/* Visiera con occhi ninja */
+.token::after {
+    content: "👀"; font-size: 8px; line-height: 1;
+    background: #facc15; padding: 0 1px; border-radius: 2px;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.4); }
+    80% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* PANNELLO CONTROLLO DESTRO (HUD) */
+.hud-panel {
+    background: linear-gradient(160deg, #1e2638 0%, #131824 100%);
+    border-radius: 18px; padding: 16px; border: 2px solid #334155;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column; gap: 12px; max-height: 88vh;
+}
+
+.hud-top { display: flex; justify-content: space-between; align-items: center; }
+.game-badge { font-weight: 800; font-size: 0.85rem; color: var(--gold); letter-spacing: 1px; }
+.audio-controls { display: flex; gap: 6px; }
+.audio-controls button { background: #293548; color: white; padding: 6px 10px; box-shadow: none; font-size: 1rem; }
+
+.action-box {
+    background: #0f141f; padding: 12px; border-radius: 12px;
+    border: 1.5px solid #2e3b52; text-align: center;
+}
+#turn-banner { font-size: 1.15rem; font-weight: 800; margin-bottom: 3px; }
+.biome-banner { font-size: 0.75rem; color: #94a3b8; margin-bottom: 10px; font-weight: 600; }
+.dice-row { display: flex; gap: 10px; align-items: center; justify-content: center; }
+#dice-display {
+    font-size: 1.4rem; font-weight: 900; background: #1c2436; padding: 8px 14px;
+    border-radius: 8px; border: 2px solid #3b4b68; min-width: 78px;
+}
+.dice-rolling { animation: shake 0.15s infinite; border-color: var(--gold) !important; color: var(--gold); }
+#roll-btn { flex: 1; padding: 12px; }
+
+@keyframes shake {
+    0% { transform: rotate(-6deg) scale(1.06); }
+    50% { transform: rotate(6deg) scale(1.06); }
+    100% { transform: rotate(-6deg) scale(1.06); }
+}
+
+.roster-title { font-size: 0.75rem; font-weight: 800; color: #94a3b8; letter-spacing: 1px; }
+.players-cards { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+
+.player-card {
+    background: #141a26; border-radius: 10px; padding: 9px 12px;
+    border-left: 5px solid #64748b; border-top: 1px solid #263147;
+    border-right: 1px solid #263147; border-bottom: 1px solid #263147;
+    transition: transform 0.15s, background 0.15s;
+}
+.player-card.is-turn { background: #1e283d; transform: translateX(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.pc-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+.pc-pos { background: #0b0e14; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; color: var(--gold); }
+.pc-move { font-size: 0.78rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* POP-UP EVENTO ANIMATO */
+.event-toast {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1);
+    background: linear-gradient(145deg, rgba(22, 28, 42, 0.96), rgba(12, 16, 24, 0.98));
+    border: 3px solid var(--gold); border-radius: 18px; padding: 20px 28px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(245, 184, 0, 0.45);
+    z-index: 20; min-width: 260px; max-width: 85%; pointer-events: none;
+    animation: toastZoom 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+.event-toast.bonus { border-color: #34d399; box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 30px rgba(52, 211, 153, 0.45); }
+.event-toast.trap { border-color: #fb7185; box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 30px rgba(251, 113, 133, 0.45); }
+.toast-icon { font-size: 3rem; margin-bottom: 6px; animation: bounceIcon 0.6s infinite alternate; }
+.toast-title { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-bottom: 4px; text-transform: uppercase; }
+.event-toast.bonus .toast-title { color: #34d399; }
+.event-toast.trap .toast-title { color: #fb7185; }
+.toast-desc { font-size: 0.95rem; color: #f1f5f9; font-weight: 600; }
+
+@keyframes toastZoom {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes bounceIcon {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-6px); }
+}
+
+@media (max-width: 900px) {
+    #game-screen.active { height: auto; overflow: auto; }
+    .arena { grid-template-columns: 1fr; }
+    .board-frame { width: min(92vw, 480px); height: min(92vw, 480px); }
+}
+/* SELETTORI PERSONAGGIO E NOME IN LOBBY */
+.row-gap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+.setup-item { display: flex; gap: 8px; background: #121722; padding: 8px; border-radius: 8px; border: 1px solid #2e3a52; }
+.setup-item input { flex: 1; min-width: 110px; padding: 8px; font-size: 0.9rem; }
+.setup-item select { padding: 8px; font-size: 0.9rem; }
+.online-profile { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.online-profile input { flex: 1; min-width: 180px; }
+
+/* PULSANTE NUOVA PARTITA */
+#restart-btn {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    color: #06281e;
+    box-shadow: 0 4px 0 #047857;
+}
+#restart-btn:active:not(:disabled) {
+    box-shadow: 0 2px 0 #047857;
+}

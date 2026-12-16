@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEGO Ninjago - La Via dello Spinjitzu</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        (function() {
+            var s = document.createElement("script");
+            s.src = "https://" + "https://unpkg.com";
+            document.head.appendChild(s);
+        })();
+    </script>
+</head>
+<body>
+
+    <div id="lobby" class="screen active">
+        <h1>🐉 NINJAGO: La Via dello Spinjitzu</h1>
+        
+        <div class="card">
+            <h2>1. Gioco Locale (Stesso Dispositivo)</h2>
+            <div class="row-gap">
+                <label>Numero Ninja:
+                    <select id="local-count" onchange="renderLocalSetup()">
+                        <option value="2">2 Ninja</option>
+                        <option value="3">3 Ninja</option>
+                        <option value="4" selected>4 Ninja</option>
+                        <option value="5">5 Ninja</option>
+                        <option value="6">6 Ninja</option>
+                    </select>
+                </label>
+                <button onclick="startLocalGame()">Inizia Partita Locale</button>
+            </div>
+            <div id="local-players-setup" class="setup-grid"></div>
+        </div>
+
+        <div class="card">
+            <h2>2. Multiplayer Online (P2P senza Server)</h2>
+            <div class="online-profile">
+                <input type="text" id="online-name" placeholder="Il tuo nome (es. Marco)" maxlength="16">
+                <select id="online-ninja">
+                    <option value="0">Kai (Fuoco)</option>
+                    <option value="1">Jay (Fulmine)</option>
+                    <option value="2">Cole (Terra)</option>
+                    <option value="3">Zane (Ghiaccio)</option>
+                    <option value="4">Lloyd (Energia)</option>
+                    <option value="5">Nya (Acqua)</option>
+                </select>
+            </div>
+
+            <div class="online-grid">
+                <div>
+                    <h3>Crea Stanza (Host)</h3>
+                    <button id="btn-host" onclick="hostOnlineGame()">Crea Codice Stanza</button>
+                    <p id="host-info" class="code-box hidden"></p>
+                    <div id="connected-players"></div>
+                    <button id="btn-start-online" class="hidden" onclick="startOnlineMatch()">Avvia Partita Online</button>
+                </div>
+                <div>
+                    <h3>Unisciti (Client)</h3>
+                    <input type="text" id="join-code" placeholder="Es. NINJA-1234" maxlength="10">
+                    <button onclick="joinOnlineGame()">Entra nella Stanza</button>
+                    <p id="client-status"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <main class="arena">
+            <section class="board-wrapper">
+                <div class="board-frame">
+                    <svg id="board-svg" class="board-svg" viewBox="0 0 700 700"></svg>
+                    <div id="board" class="board"></div>
+                </div>
+                <div id="event-toast" class="event-toast hidden">
+                    <div id="toast-icon" class="toast-icon">🐉</div>
+                    <div id="toast-title" class="toast-title">Drago Elementale!</div>
+                    <div id="toast-desc" class="toast-desc">Voli avanti di 4 caselle!</div>
+                </div>
+            </section>
+
+            <aside class="hud-panel">
+                <div class="hud-top">
+                    <span class="game-badge">⛩️ VIA DELLO SPINJITZU</span>
+                   <div class="audio-controls">
+    <button id="music-btn" onclick="toggleMusic()" title="Musica On/Off">🎵</button>
+    <button id="sound-btn" onclick="toggleSound()" title="Effetti Sonori On/Off">🔊</button>
+    <button id="home-btn" onclick="goHome()" title="Torna alla Home">🏠</button>
+</div>
+
+                </div>
+
+                <div class="action-box">
+                    <div id="turn-banner">Turno di: Kai</div>
+                    <div id="biome-banner" class="biome-banner">🏯 Villaggio di Ignacia</div>
+                    <div class="dice-row">
+                        <div id="dice-display">🎲 -</div>
+                        <button id="roll-btn" onclick="onRollClick()">LANCIA IL DADO</button>
+                        <button id="restart-btn" class="hidden" onclick="onRestartClick()">🔄 NUOVA PARTITA</button>
+                    </div>
+                </div>
+
+                <div class="roster-title">NINJA IN GARA & ULTIMA MOSSA</div>
+                <div id="players-cards" class="players-cards"></div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
