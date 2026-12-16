@@ -1,13 +1,4 @@
-let gameState = {
-    mode: "local",
-    players: new Array(),
-    currentTurn: 0,
-    lastDice: "-",
-    winner: null,
-    isAnimating: false,
-    activeEvent: null,
-    turnTimeLeft: 30
-};
+
 
 let peer = null;
 let connections = new Array();
@@ -46,7 +37,8 @@ let gameState = {
     lastDice: "-",
     winner: null,
     isAnimating: false,
-    activeEvent: null
+    activeEvent: null,
+    turnTimeLeft: 30
 };
 
 let peer = null;
