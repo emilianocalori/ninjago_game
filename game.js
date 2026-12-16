@@ -1,3 +1,21 @@
+let gameState = {
+    mode: "local",
+    players: new Array(),
+    currentTurn: 0,
+    lastDice: "-",
+    winner: null,
+    isAnimating: false,
+    activeEvent: null,
+    turnTimeLeft: 30
+};
+
+let peer = null;
+let connections = new Array();
+let hostConn = null;
+let myPeerId = null;
+let turnTimerInterval = null;
+
+
 const NINJAS = new Array(
     { name: "Kai", element: "Fuoco", color: "#ef4444" },
     { name: "Jay", element: "Fulmine", color: "#3b82f6" },
@@ -199,6 +217,7 @@ function updateLobbyPlayers() {
 
 function startOnlineMatch() {
     broadcastState();
+    startTurnTimer();
     showGameScreen();
     render();
 }
@@ -245,6 +264,41 @@ function broadcastState(soundName = null) {
     connections.forEach(conn => conn.send({ type: "STATE_UPDATE", state: gameState, sound: soundName }));
 }
 
+function stopTurnTimer() {
+    if (turnTimerInterval) {
+        clearInterval(turnTimerInterval);
+        turnTimerInterval = null;
+    }
+}
+
+function startTurnTimer() {
+    stopTurnTimer();
+    if (gameState.mode !== "host" || gameState.winner) return;
+
+    gameState.turnTimeLeft = 30;
+    syncAndRender();
+
+    turnTimerInterval = setInterval(() => {
+        if (gameState.winner || gameState.mode !== "host") {
+            stopTurnTimer();
+            return;
+        }
+        if (gameState.isAnimating) return;
+
+        gameState.turnTimeLeft--;
+        if (gameState.turnTimeLeft <= 0) {
+            stopTurnTimer();
+            const p = gameState.players[gameState.currentTurn];
+            if (p) p.lastMove = "⏳ Tempo scaduto! Tiro automatico...";
+            executeTurn();
+        } else {
+            syncAndRender();
+        }
+    }, 1000);
+}
+
+
+
 const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 
 function onRollClick() {
@@ -290,6 +344,7 @@ function resetMatch() {
     gameState.isAnimating = false;
     gameState.activeEvent = null;
     syncAndRender("bonus");
+    startTurnTimer();
 }
 
 
@@ -313,7 +368,8 @@ async function movePlayerAnimated(player, steps, forward = true) {
 
 async function executeTurn() {
     const p = gameState.players[gameState.currentTurn];
-
+    stopTurnTimer();
+    
     if (p.skipTurns > 0) {
         p.skipTurns--;
         p.lastMove = "🍵 Beve il tè e salta il turno";
@@ -401,20 +457,27 @@ async function executeTurn() {
 
     gameState.isAnimating = false;
 
-        if (p.pos === TOTAL_CELLS) {
+  if (p.pos === TOTAL_CELLS) {
         gameState.winner = p.name;
         p.lastMove = "🏆 MAESTRO DELLO SPINJITZU!";
         await triggerEventBanner("🏆", "VITTORIA!", p.name + " raggiunge il Monastero ed è il Maestro dello Spinjitzu!", "win", 0);
     } else if (!extraRoll) {
         nextTurn();
+    } else if (gameState.mode === "host") {
+        startTurnTimer();
     } else {
         syncAndRender();
     }
 
 }
+
 function nextTurn(soundName = null) {
     gameState.currentTurn = (gameState.currentTurn + 1) % gameState.players.length;
-    syncAndRender(soundName);
+    if (gameState.mode === "host") {
+        startTurnTimer();
+    } else {
+        syncAndRender(soundName);
+    }
 }
 
 function syncAndRender(soundName = null) {
@@ -591,6 +654,17 @@ function render() {
     if (gameState.winner) {
         banner.textContent = "🏆 VINCITORE: " + gameState.winner;
         biomeBanner.textContent = "⛩️ Maestro dello Spinjitzu";
+        const timerEl = document.getElementById("turn-timer");
+        if (timerEl) {
+            if (gameState.mode !== "local" && !gameState.winner) {
+                timerEl.classList.remove("hidden");
+                timerEl.textContent = "⏳ " + gameState.turnTimeLeft + "s";
+                if (gameState.turnTimeLeft <= 5) timerEl.classList.add("urgent");
+                else timerEl.classList.remove("urgent");
+            } else {
+            timerEl.classList.add("hidden");
+            }
+        }
         rollBtn.classList.add("hidden");
         restartBtn.classList.remove("hidden");
     } else {
@@ -644,6 +718,7 @@ function render() {
 }
 
 function goHome() {
+    stopTurnTimer();
     if (gameState.isAnimating) return;
 
     // Ferma la musica
