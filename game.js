@@ -498,8 +498,10 @@ function render() {
         const next = coords[i + 1];
         const biome = getBiomeInfo(i);
 
+        const ring = Math.min(curr.row - 1, 7 - curr.row, curr.col - 1, 7 - curr.col);
         const cell = document.createElement("div");
-        cell.className = "cell " + biome.cls;
+        cell.className = "cell " + biome.cls + " ring-" + ring;
+
         if (activePlayer && activePlayer.pos === i) cell.classList.add("active-cell");
         cell.style.gridRow = curr.row;
         cell.style.gridColumn = curr.col;
