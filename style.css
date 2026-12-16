@@ -352,3 +352,25 @@ input, select { padding: 10px; border-radius: 8px; border: 1px solid #475569; ba
     .board-frame { width: min(88vw, 460px); height: min(88vw, 460px); transform: rotateX(12deg); }
 }
 
+/* TIMER TURNO ONLINE */
+.turn-timer {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #38bdf8;
+    background: #161e2e;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #2e405e;
+    margin-bottom: 8px;
+}
+.turn-timer.urgent {
+    color: #fb7185;
+    border-color: #fb7185;
+    animation: pulseTimer 0.6s infinite alternate;
+}
+@keyframes pulseTimer {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.08); }
+}
+
