@@ -337,7 +337,7 @@ function onRollClick() {
     }
 }
 
-async function triggerEventBanner(icon, title, desc, type = "", duration = 1800) {
+async function triggerEventBanner(icon, title, desc, type = "", duration = 3200) {
     gameState.activeEvent = { icon, title, desc, type };
     if (typeof SFX !== "undefined") {
         if (type === "bonus") SFX.bonus();
@@ -390,7 +390,7 @@ async function movePlayerAnimated(player, steps, forward = true) {
         }
         if (typeof SFX !== "undefined") SFX.step();
         syncAndRender("step");
-        await sleep(190);
+        await sleep(320);
     }
 }
 async function executeTurn() {
@@ -401,7 +401,7 @@ async function executeTurn() {
         p.skipTurns--;
         p.lastMove = "🍵 Beve il tè e salta il turno";
         gameState.isAnimating = true;
-        await triggerEventBanner("🍵", p.name, "Si riposa alla Sala da Tè e salta il turno!", "trap", 1600);
+        await triggerEventBanner("🍵", p.name, "Si riposa alla Sala da Tè e salta il turno!", "trap", 3000);
         gameState.isAnimating = false;
         nextTurn();
         return;
@@ -412,13 +412,13 @@ async function executeTurn() {
         gameState.isAnimating = true;
         if (p.snakeTurns > 0) {
             p.lastMove = "🐍 Fossa Serpenti (resta fermo 1 turno)";
-            await triggerEventBanner("🐍", p.name, "Ancora nella Fossa dei Serpenti! Resta fermo 1 altro turno.", "trap", 1700);
+            await triggerEventBanner("🐍", p.name, "Ancora nella Fossa dei Serpenti! Resta fermo 1 altro turno.", "trap", 3200);
             gameState.isAnimating = false;
             nextTurn();
             return;
         } else {
             p.lastMove = "🐍 Libero dalla Fossa dei Serpenti!";
-            await triggerEventBanner("⚔️", p.name, "Si libera dai serpenti e può tirare il dado!", "bonus", 1400);
+            await triggerEventBanner("⚔️", p.name, "Si libera dai serpenti e può tirare il dado!", "bonus", 2800);
         }
     }
 
@@ -427,11 +427,11 @@ async function executeTurn() {
 
     const diceEl = document.getElementById("dice-display");
     if (diceEl) diceEl.classList.add("dice-rolling");
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
         gameState.lastDice = Math.floor(Math.random() * 6) + 1;
         if (typeof SFX !== "undefined") SFX.dice();
         render();
-        await sleep(65);
+        await sleep(95);
     }
     if (diceEl) diceEl.classList.remove("dice-rolling");
 
@@ -440,28 +440,32 @@ async function executeTurn() {
     let extraRoll = false;
 
     p.lastMove = "🎲 Tira " + dice + " e avanza";
+    syncAndRender();
+    await sleep(450);
     await movePlayerAnimated(p, dice, true);
     p.lastMove = "🎲 Tira " + dice + " -> Casella " + p.pos;
+    await sleep(350);
 
     if (DRAGON_CELLS.includes(p.pos)) {
         p.lastMove = "🐉 Drago Elementale! Vola avanti di " + dice;
-        await triggerEventBanner("🐉", "Drago Elementale!", p.name + " cavalca il drago e avanza di altre " + dice + " caselle!", "bonus", 1600);
+        await triggerEventBanner("🐉", "Drago Elementale!", p.name + " cavalca il drago e avanza di altre " + dice + " caselle!", "bonus", 3200);
         await movePlayerAnimated(p, dice, true);
         p.lastMove = "🐉 Volo del Drago (+" + dice + ") -> Casella " + p.pos;
+        await sleep(350);
     }
 
     if (p.pos === 6) {
         p.pos = 12;
         p.lastMove = "🌉 Ponte di Corda -> Casella 12";
-        await triggerEventBanner("🌉", "Ponte di Corda!", p.name + " attraversa il burrone e salta alla casella 12!", "bonus", 1700);
+        await triggerEventBanner("🌉", "Ponte di Corda!", p.name + " attraversa il burrone e salta alla casella 12!", "bonus", 3200);
     } else if (p.pos === 19) {
         p.skipTurns = 1;
         p.lastMove = "🍵 Sala da Tè (-1 turno)";
-        await triggerEventBanner("🍵", "Sala da Tè di Mistaké", p.name + " si ferma a bere il tè: salterà il prossimo turno.", "trap", 1700);
+        await triggerEventBanner("🍵", "Sala da Tè di Mistaké", p.name + " si ferma a bere il tè: salterà il prossimo turno.", "trap", 3200);
     } else if (p.pos === 26) {
         extraRoll = true;
         p.lastMove = "✨ Dadi del Destino: Tira ancora!";
-        await triggerEventBanner("✨", "Dadi del Destino!", p.name + " trova una pergamena e ottiene un tiro extra!", "bonus", 1700);
+        await triggerEventBanner("✨", "Dadi del Destino!", p.name + " trova una pergamena e ottiene un tiro extra!", "bonus", 3200);
     } else if (p.pos === 31) {
         gameState.players.forEach(other => {
             if (other.id !== p.id && other.snakeTurns > 0) {
@@ -471,15 +475,15 @@ async function executeTurn() {
         });
         p.snakeTurns = 2;
         p.lastMove = "🐍 Fossa dei Serpenti (fermo 2 turni)";
-        await triggerEventBanner("🐍", "Fossa dei Serpenti!", p.name + " cade nella fossa! Fermo per 2 turni (o finché non arriva un altro ninja).", "trap", 2000);
+        await triggerEventBanner("🐍", "Fossa dei Serpenti!", p.name + " cade nella fossa! Fermo per 2 turni (o finché non arriva un altro ninja).", "trap", 3800);
     } else if (p.pos === 38) {
         p.pos = 28;
         p.lastMove = "🌿 Labirinto di Hiroshii -> Casella 28";
-        await triggerEventBanner("🌿", "Labirinto di Hiroshii!", p.name + " si perde nella giungla e torna alla casella 28!", "trap", 1700);
+        await triggerEventBanner("🌿", "Labirinto di Hiroshii!", p.name + " si perde nella giungla e torna alla casella 28!", "trap", 3200);
     } else if (p.pos === 44) {
         p.pos = 1;
         p.lastMove = "⚔️ Sconfitto da Garmadon -> Casella 1";
-        await triggerEventBanner("⚔️", "Imboscata di Garmadon!", "Lord Garmadon sconfigge " + p.name + ": ritorno alla casella 1!", "trap", 1900);
+        await triggerEventBanner("⚔️", "Imboscata di Garmadon!", "Lord Garmadon sconfigge " + p.name + ": ritorno alla casella 1!", "trap", 3500);
     }
 
     gameState.isAnimating = false;
@@ -799,3 +803,4 @@ function goHome() {
     document.getElementById("game-screen").classList.remove("active");
     document.getElementById("lobby").classList.add("active");
 }
+
